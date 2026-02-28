@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent ROI Calculator - How Much Can AI Save You?</title>
+    <meta name="description" content="Calculate how much time and money you can save by automating your workflows with AI agents. Free ROI calculator for businesses and professionals.">
+    <meta property="og:title" content="AI Agent ROI Calculator">
+    <meta property="og:description" content="Calculate your potential savings from AI automation in 60 seconds.">
+    <meta property="og:type" content="website">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #6366f1; --primary-dark: #4f46e5; --primary-light: #a5b4fc;
+            --bg: #0f0f1a; --bg-card: #1a1a2e; --bg-input: #16162a;
+            --text: #e2e8f0; --text-muted: #94a3b8; --accent: #22d3ee;
+            --success: #34d399; --border: #2d2d4a;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .hero { text-align: center; padding: 60px 20px 40px; background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(34,211,238,0.05) 100%); border-bottom: 1px solid var(--border); }
+        .hero h1 { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, var(--primary-light), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+        .hero p { color: var(--text-muted); font-size: 1.1rem; max-width: 500px; margin: 0 auto; }
+        .calculator { background: var(--bg-card); border-radius: 16px; padding: 32px; margin: 32px auto; border: 1px solid var(--border); }
+        .calc-section { margin-bottom: 28px; }
+        .calc-section h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary-light); margin-bottom: 16px; }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 0.95rem; color: var(--text); margin-bottom: 6px; }
+        .input-group .hint { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; }
+        .input-row { display: flex; gap: 12px; align-items: center; }
+        input[type="number"], select { background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 1rem; width: 100%; transition: border-color 0.2s; }
+        input[type="number"]:focus, select:focus { outline: none; border-color: var(--primary); }
+        .unit { color: var(--text-muted); font-size: 0.9rem; white-space: nowrap; min-width: 60px; }
+        input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; background: var(--border); border-radius: 3px; outline: none; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: var(--primary); border-radius: 50%; cursor: pointer; }
+        .slider-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+        .calc-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+        .calc-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(99,102,241,0.4); }
+        .results { display: none; margin-top: 32px; }
+        .results.show { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+        .result-card { background: var(--bg-input); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid var(--border); }
+        .result-card.highlight { border-color: var(--primary); background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(34,211,238,0.05)); }
+        .result-card .value { font-size: 2rem; font-weight: 800; color: var(--accent); margin: 4px 0; }
+        .result-card.highlight .value { color: var(--success); }
+        .result-card .label { font-size: 0.85rem; color: var(--text-muted); }
+        .result-card .sublabel { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+        .result-breakdown { background: var(--bg-input); border-radius: 12px; padding: 20px; border: 1px solid var(--border); margin-bottom: 24px; }
+        .result-breakdown h4 { color: var(--primary-light); margin-bottom: 12px; font-size: 0.9rem; }
+        .breakdown-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .breakdown-row:last-child { border: none; }
+        .breakdown-row .label { color: var(--text-muted); }
+        .breakdown-row .value { color: var(--text); font-weight: 600; }
+        .cta-box { text-align: center; padding: 24px; background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(34,211,238,0.08)); border-radius: 12px; border: 1px solid var(--primary); }
+        .cta-box h3 { margin-bottom: 8px; }
+        .cta-box p { color: var(--text-muted); margin-bottom: 16px; font-size: 0.95rem; }
+        .cta-link { display: inline-block; padding: 12px 28px; background: var(--primary); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: background 0.2s; }
+        .cta-link:hover { background: var(--primary-dark); }
+        footer { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 0.85rem; }
+        footer a { color: var(--primary-light); text-decoration: none; }
+        @media (max-width: 600px) { .hero h1 { font-size: 1.8rem; } .result-grid { grid-template-columns: 1fr; } .calculator { padding: 20px; } }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>AI Agent ROI Calculator</h1>
+        <p>Find out how much time and money you could save by automating your workflows with AI agents.</p>
+    </div>
+    <div class="container">
+        <div class="calculator">
+            <div class="calc-section">
+                <h3>&#x1F4BC; Your Work Profile</h3>
+                <div class="input-group">
+                    <label>Your hourly rate (or equivalent)</label>
+                    <div class="input-row"><span class="unit">$</span><input type="number" id="hourlyRate" value="50" min="10" max="500"><span class="unit">/ hour</span></div>
+                </div>
+                <div class="input-group">
+                    <label>Team size (including yourself)</label>
+                    <input type="number" id="teamSize" value="1" min="1" max="100">
+                </div>
+            </div>
+            <div class="calc-section">
+                <h3>&#x23F0; Time Spent on Repetitive Tasks (hours/week)</h3>
+                <div class="input-group">
+                    <label>Email management</label>
+                    <div class="hint">Reading, sorting, replying to routine emails</div>
+                    <div class="input-row"><input type="number" id="emailHours" value="8" min="0" max="40" step="0.5"><span class="unit">hrs/wk</span></div>
+                </div>
+                <div class="input-group">
+                    <label>Calendar &amp; scheduling</label>
+                    <div class="hint">Booking meetings, resolving conflicts, reminders</div>
+                    <div class="input-row"><input type="number" id="calendarHours" value="3" min="0" max="20" step="0.5"><span class="unit">hrs/wk</span></div>
+                </div>
+                <div class="input-group">
+                    <label>Data entry &amp; processing</label>
+                    <div class="hint">Spreadsheets, CRM updates, report formatting</div>
+                    <div class="input-row"><input type="number" id="dataHours" value="5" min="0" max="40" step="0.5"><span class="unit">hrs/wk</span></div>
+                </div>
+                <div class="input-group">
+                    <label>Research &amp; information gathering</label>
+                    <div class="hint">Web searches, competitor monitoring, market research</div>
+                    <div class="input-row"><input type="number" id="researchHours" value="4" min="0" max="30" step="0.5"><span class="unit">hrs/wk</span></div>
+                </div>
+                <div class="input-group">
+                    <label>Social media &amp; outreach</label>
+                    <div class="hint">Posting, monitoring mentions, prospect outreach</div>
+                    <div class="input-row"><input type="number" id="socialHours" value="3" min="0" max="20" step="0.5"><span class="unit">hrs/wk</span></div>
+                </div>
+            </div>
+            <div class="calc-section">
+                <h3>&#x1F916; AI Automation Confidence</h3>
+                <div class="input-group">
+                    <label>How much of this work could AI handle?</label>
+                    <div class="slider-container">
+                        <input type="range" id="automationRate" min="30" max="90" value="60">
+                        <div class="slider-labels"><span>Conservative (30%)</span><span id="rateDisplay">60%</span><span>Aggressive (90%)</span></div>
+                    </div>
+                </div>
+            </div>
+            <button class="calc-btn" onclick="calculate()">Calculate My ROI &#x2192;</button>
+        </div>
+        <div class="results" id="results">
+            <div class="result-grid">
+                <div class="result-card highlight"><div class="label">Annual Savings</div><div class="value" id="annualSavings">$0</div><div class="sublabel">per year</div></div>
+                <div class="result-card highlight"><div class="label">Time Reclaimed</div><div class="value" id="timeSaved">0h</div><div class="sublabel">per week</div></div>
+                <div class="result-card"><div class="label">Monthly Savings</div><div class="value" id="monthlySavings">$0</div><div class="sublabel">per month</div></div>
+                <div class="result-card"><div class="label">Equivalent FTEs</div><div class="value" id="fteEquiv">0</div><div class="sublabel">full-time employees</div></div>
+            </div>
+            <div class="result-breakdown">
+                <h4>&#x1F4CA; Breakdown by Category</h4>
+                <div class="breakdown-row"><span class="label">&#x1F4E7; Email Management</span><span class="value" id="emailSaving">$0/yr</span></div>
+                <div class="breakdown-row"><span class="label">&#x1F4C5; Calendar &amp; Scheduling</span><span class="value" id="calendarSaving">$0/yr</span></div>
+                <div class="breakdown-row"><span class="label">&#x1F4CA; Data Entry &amp; Processing</span><span class="value" id="dataSaving">$0/yr</span></div>
+                <div class="breakdown-row"><span class="label">&#x1F50D; Research &amp; Information</span><span class="value" id="researchSaving">$0/yr</span></div>
+                <div class="breakdown-row"><span class="label">&#x1F4F1; Social Media &amp; Outreach</span><span class="value" id="socialSaving">$0/yr</span></div>
+            </div>
+            <div class="cta-box">
+                <h3>Ready to reclaim your time?</h3>
+                <p>SureThing is an autonomous AI agent that works while you sleep &#x2014; connecting 1000+ apps to automate exactly these workflows.</p>
+                <a href="https://surething.io" class="cta-link" target="_blank">Try SureThing Free &#x2192;</a>
+            </div>
+        </div>
+    </div>
+    <footer><p>Built with &#x1F916; by <a href="https://surething.io" target="_blank">SureThing</a> &#x2014; The Extension of Self</p></footer>
+    <script>
+        const rateSlider = document.getElementById("automationRate");
+        const rateDisplay = document.getElementById("rateDisplay");
+        rateSlider.addEventListener("input", () => { rateDisplay.textContent = rateSlider.value + "%"; });
+        function fmt(n) {
+            if (n >= 1000000) return "$" + (n/1000000).toFixed(1) + "M";
+            if (n >= 1000) return "$" + (n/1000).toFixed(1) + "K";
+            return "$" + Math.round(n).toLocaleString();
+        }
+        function calculate() {
+            const rate = parseFloat(document.getElementById("hourlyRate").value) || 50;
+            const team = parseInt(document.getElementById("teamSize").value) || 1;
+            const auto = parseInt(document.getElementById("automationRate").value) / 100;
+            const cats = [
+                {id:"email", hours: parseFloat(document.getElementById("emailHours").value)||0},
+                {id:"calendar", hours: parseFloat(document.getElementById("calendarHours").value)||0},
+                {id:"data", hours: parseFloat(document.getElementById("dataHours").value)||0},
+                {id:"research", hours: parseFloat(document.getElementById("researchHours").value)||0},
+                {id:"social", hours: parseFloat(document.getElementById("socialHours").value)||0}
+            ];
+            let totalWeeklyHours = 0;
+            cats.forEach(c => {
+                const saved = c.hours * auto * team;
+                const annual = saved * rate * 52;
+                document.getElementById(c.id+"Saving").textContent = fmt(annual)+"/yr";
+                totalWeeklyHours += saved;
+            });
+            const weeklyDollar = totalWeeklyHours * rate;
+            const annualDollar = weeklyDollar * 52;
+            const monthlyDollar = annualDollar / 12;
+            const fte = (totalWeeklyHours / 40).toFixed(1);
+            document.getElementById("annualSavings").textContent = fmt(annualDollar);
+            document.getElementById("monthlySavings").textContent = fmt(monthlyDollar);
+            document.getElementById("timeSaved").textContent = Math.round(totalWeeklyHours) + "h";
+            document.getElementById("fteEquiv").textContent = fte;
+            const results = document.getElementById("results");
+            results.classList.add("show");
+            results.scrollIntoView({behavior:"smooth", block:"start"});
+        }
+    </script>
+</body>
+</html>
